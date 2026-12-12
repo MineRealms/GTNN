@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.integration
 
 import com.gregtechceu.gtceu.api.gui.GuiTextures
@@ -71,3 +72,4 @@ class GTNNBedrockOreVeinWidget(oreVeins: Pair<ResourceKey<Level>, HashMap<ItemSt
         addWidget(LabelWidget(4, 140, Component.translatable("gtnn.jei.bedrock_ores.dimension", dimension)))
     }
 }
+//?}

@@ -6,7 +6,18 @@ import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers
 import com.gregtechceu.gtceu.api.data.worldgen.generator.indicators.SurfaceIndicatorGenerator
 import com.gregtechceu.gtceu.api.data.worldgen.generator.veins.LayeredVeinGenerator
 import com.gregtechceu.gtceu.common.data.GTMaterials
+//? if forge {
 import com.gregtechceu.gtceu.common.data.GTOres
+//?}
+//? if neoforge {
+/*
+import com.gregtechceu.gtceu.common.data.GTOreVeins
+import net.minecraft.core.HolderSet
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
+import net.minecraft.resources.ResourceKey
+*/
+//?}
 import dev.arbor.gtnn.GTNN.id
 import dev.arbor.gtnn.GTNNIntegration.isAdAstraLoaded
 import dev.arbor.gtnn.GTNNIntegration.isTwilightForestLoaded
@@ -16,6 +27,37 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes
 import java.util.function.Consumer
 
+
+//? if forge {
+private fun LayeredVeinGenerator.layerPattern(
+    vein: GTOreDefinition,
+    config: Consumer<GTLayerPattern.Builder>
+): LayeredVeinGenerator = buildLayerPattern(config)
+//?}
+
+//? if neoforge {
+/*
+private fun LayeredVeinGenerator.layerPattern(
+    vein: GTOreDefinition,
+    config: Consumer<GTLayerPattern.Builder>
+): LayeredVeinGenerator {
+    val builder = GTLayerPattern.builder(vein.layer().getTarget())
+    config.accept(builder)
+    return withLayerPattern(builder::build)
+}
+
+private fun GTOreDefinition.dimensions(vararg ids: ResourceLocation): GTOreDefinition {
+    return dimensions(ids.map { ResourceKey.create(Registries.DIMENSION, it) }.toSet())
+}
+
+@Suppress("UNCHECKED_CAST")
+private fun biomeHolderGetter(): net.minecraft.core.HolderGetter<net.minecraft.world.level.biome.Biome> {
+    return com.gregtechceu.gtceu.api.registry.GTRegistries.builtinRegistry()
+        .registryOrThrow(Registries.BIOME) as net.minecraft.core.HolderGetter<net.minecraft.world.level.biome.Biome>
+}
+*/
+//?}
+
 @Suppress("UNUSED")
 object GTNNOres {
     val kaolinite_vein: GTOreDefinition = create(
@@ -23,7 +65,7 @@ object GTNNOres {
             vein.clusterSize(24).weight(60).layer(WorldGenLayers.STONE).density(0.4f)
                 .dimensions(BuiltinDimensionTypes.OVERWORLD.location()).heightRangeUniform(30, 70)
                 .discardChanceOnAirExposure(0f).layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         2
@@ -50,7 +92,7 @@ object GTNNOres {
             vein.clusterSize(36).weight(40).layer(WorldGenLayers.STONE).density(0.4f)
                 .dimensions(BuiltinDimensionTypes.OVERWORLD.location()).heightRangeUniform(120, 200)
                 .discardChanceOnAirExposure(0f).layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         2
@@ -77,7 +119,7 @@ object GTNNOres {
             vein.clusterSize(30).weight(40).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -103,7 +145,7 @@ object GTNNOres {
             vein.clusterSize(25).weight(60).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -135,7 +177,7 @@ object GTNNOres {
             vein.clusterSize(30).weight(20).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -167,7 +209,7 @@ object GTNNOres {
             vein.clusterSize(30).weight(40).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -199,7 +241,7 @@ object GTNNOres {
             vein.clusterSize(30).weight(40).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -227,7 +269,7 @@ object GTNNOres {
             vein.clusterSize(40).weight(40).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -259,7 +301,7 @@ object GTNNOres {
             vein.clusterSize(25).weight(5).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -291,7 +333,7 @@ object GTNNOres {
             vein.clusterSize(35).weight(80).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -315,7 +357,7 @@ object GTNNOres {
             vein.clusterSize(25).weight(40).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -347,7 +389,7 @@ object GTNNOres {
             vein.clusterSize(35).weight(80).layer(GTNNWorldGenLayers.TF).density(0.15f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -375,7 +417,7 @@ object GTNNOres {
             vein.clusterSize(36).weight(120).layer(GTNNWorldGenLayers.TF).density(0.3f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         5
@@ -407,7 +449,7 @@ object GTNNOres {
             vein.clusterSize(30).weight(40).layer(GTNNWorldGenLayers.TF).density(0.25f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -435,7 +477,7 @@ object GTNNOres {
             vein.clusterSize(30).weight(50).layer(GTNNWorldGenLayers.TF).density(0.2f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -467,7 +509,7 @@ object GTNNOres {
             vein.clusterSize(36).weight(50).layer(GTNNWorldGenLayers.TF).density(0.4f).dimensions(twilightForest())
                 .heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
                 .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                    generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                    generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                             pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                     l.weight(
                                         3
@@ -493,7 +535,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(30).layer(GTNNWorldGenLayers.AD).density(0.2f)
             .dimensions(GTNNWorld.MOON, GTNNWorld.VENUS, GTNNWorld.GLACIO).heightRangeUniform(20, 40)
             .discardChanceOnAirExposure(0f).layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -518,7 +560,7 @@ object GTNNOres {
         vein.clusterSize(36).weight(80).layer(GTNNWorldGenLayers.AD).density(0.3f).dimensions(GTNNWorld.MOON)
             .heightRangeUniform(10, 80).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -543,7 +585,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(16).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.MOON)
             .heightRangeUniform(-70, 10).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -572,7 +614,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(20).layer(GTNNWorldGenLayers.AD).density(0.3f)
             .dimensions(GTNNWorld.MOON, GTNNWorld.MARS, GTNNWorld.VENUS).heightRangeUniform(30, 80)
             .discardChanceOnAirExposure(0f).layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -597,7 +639,7 @@ object GTNNOres {
         vein.clusterSize(25).weight(5).layer(GTNNWorldGenLayers.AD).density(0.25f)
             .dimensions(GTNNWorld.MOON, GTNNWorld.MERCURY).heightRangeUniform(20, 50).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -626,7 +668,7 @@ object GTNNOres {
         vein.clusterSize(30).weight(40).layer(GTNNWorldGenLayers.AD).density(0.25f)
             .dimensions(GTNNWorld.MOON, GTNNWorld.MARS, GTNNWorld.VENUS, GTNNWorld.GLACIO).heightRangeUniform(-15, 45)
             .discardChanceOnAirExposure(0f).layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -651,7 +693,7 @@ object GTNNOres {
         vein.clusterSize(36).weight(80).layer(GTNNWorldGenLayers.AD).density(0.3f)
             .dimensions(GTNNWorld.MOON, GTNNWorld.MERCURY).heightRangeUniform(-40, 15).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -680,7 +722,7 @@ object GTNNOres {
         vein.clusterSize(36).weight(50).layer(GTNNWorldGenLayers.AD).density(0.4f)
             .dimensions(GTNNWorld.MOON, GTNNWorld.VENUS).heightRangeUniform(10, 80).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -701,7 +743,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(30).layer(GTNNWorldGenLayers.AD).density(0.3f).dimensions(GTNNWorld.MOON)
             .heightRangeUniform(5, 40).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -723,7 +765,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(30).layer(GTNNWorldGenLayers.AD).density(0.3f).dimensions(GTNNWorld.MARS)
             .heightRangeUniform(5, 40).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -748,7 +790,7 @@ object GTNNOres {
         vein.clusterSize(32).weight(60).layer(GTNNWorldGenLayers.AD).density(0.4f).dimensions(GTNNWorld.MARS)
             .heightRangeUniform(40, 60).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     1
@@ -773,7 +815,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(40).layer(GTNNWorldGenLayers.AD).density(0.2f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.VENUS).heightRangeUniform(20, 60).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -794,7 +836,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(20).layer(GTNNWorldGenLayers.AD).density(0.2f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.MERCURY).heightRangeUniform(20, 30).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -815,7 +857,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(16).layer(GTNNWorldGenLayers.AD).density(0.2f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.GLACIO).heightRangeUniform(20, 60).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -840,7 +882,7 @@ object GTNNOres {
         vein.clusterSize(30).weight(100).layer(GTNNWorldGenLayers.AD).density(0.2f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.VENUS).heightRangeUniform(10, 30).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -865,7 +907,7 @@ object GTNNOres {
         vein.clusterSize(30).weight(60).layer(GTNNWorldGenLayers.AD).density(0.2f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.VENUS).heightRangeUniform(5, 40).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -890,7 +932,7 @@ object GTNNOres {
         vein.clusterSize(30).weight(40).layer(GTNNWorldGenLayers.AD).density(0.25f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.VENUS, GTNNWorld.GLACIO).heightRangeUniform(-10, 60)
             .discardChanceOnAirExposure(0f).layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -919,7 +961,7 @@ object GTNNOres {
         vein.clusterSize(35).weight(80).layer(GTNNWorldGenLayers.AD).density(0.15f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.MERCURY, GTNNWorld.GLACIO).heightRangeUniform(10, 60)
             .discardChanceOnAirExposure(0f).layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -944,7 +986,7 @@ object GTNNOres {
         vein.clusterSize(36).weight(120).layer(GTNNWorldGenLayers.AD).density(0.3f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.MERCURY).heightRangeUniform(-10, 60).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     5
@@ -973,7 +1015,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(30).layer(GTNNWorldGenLayers.AD).density(0.2f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.MERCURY, GTNNWorld.VENUS).heightRangeUniform(5, 30)
             .discardChanceOnAirExposure(0f).layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -998,7 +1040,7 @@ object GTNNOres {
         vein.clusterSize(36).weight(70).layer(GTNNWorldGenLayers.AD).density(0.3f)
             .dimensions(GTNNWorld.MARS, GTNNWorld.VENUS).heightRangeUniform(80, 120).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     4
@@ -1023,7 +1065,7 @@ object GTNNOres {
         vein.clusterSize(30).weight(50).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.MARS)
             .heightRangeUniform(30, 70).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1052,7 +1094,7 @@ object GTNNOres {
         vein.clusterSize(48).weight(5).layer(GTNNWorldGenLayers.AD).density(0.4f).dimensions(GTNNWorld.MARS)
             .heightRangeUniform(10, 90).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1074,7 +1116,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(5).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.MERCURY)
             .heightRangeUniform(-15, 15).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     1
@@ -1103,7 +1145,7 @@ object GTNNOres {
         vein.clusterSize(12).weight(5).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.MERCURY)
             .heightRangeUniform(65, 120).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -1128,7 +1170,7 @@ object GTNNOres {
         vein.clusterSize(36).weight(55).layer(GTNNWorldGenLayers.AD).density(0.4f).dimensions(GTNNWorld.MERCURY)
             .heightRangeUniform(35, 65).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -1157,7 +1199,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(10).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.MERCURY)
             .heightRangeUniform(-5, 25).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1182,7 +1224,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(40).layer(GTNNWorldGenLayers.AD).density(0.3f).dimensions(GTNNWorld.MERCURY)
             .heightRangeUniform(20, 50).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1211,7 +1253,7 @@ object GTNNOres {
         vein.clusterSize(30).weight(30).layer(GTNNWorldGenLayers.AD).density(0.25f).dimensions(GTNNWorld.MERCURY)
             .heightRangeUniform(-20, 10).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1240,7 +1282,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(20).layer(GTNNWorldGenLayers.AD).density(0.2f)
             .dimensions(GTNNWorld.MERCURY, GTNNWorld.GLACIO).heightRangeUniform(-30, 0).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -1269,7 +1311,7 @@ object GTNNOres {
         vein.clusterSize(25).weight(40).layer(GTNNWorldGenLayers.AD).density(0.25f).dimensions(GTNNWorld.MERCURY)
             .heightRangeUniform(0, 50).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1298,7 +1340,7 @@ object GTNNOres {
         vein.clusterSize(30).weight(40).layer(GTNNWorldGenLayers.AD).density(0.25f).dimensions(GTNNWorld.MERCURY)
             .heightRangeUniform(5, 45).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1328,7 +1370,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(30).layer(GTNNWorldGenLayers.AD).density(0.3f).dimensions(GTNNWorld.VENUS)
             .heightRangeUniform(5, 40).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1349,7 +1391,7 @@ object GTNNOres {
         vein.clusterSize(18).weight(8).layer(GTNNWorldGenLayers.AD).density(0.4f).dimensions(GTNNWorld.VENUS)
             .heightRangeUniform(-15, 20).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1374,7 +1416,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(10).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.VENUS)
             .heightRangeUniform(-5, 40).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -1399,7 +1441,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(10).layer(GTNNWorldGenLayers.AD).density(0.4f).dimensions(GTNNWorld.VENUS)
             .heightRangeUniform(0, 30).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1428,7 +1470,7 @@ object GTNNOres {
         vein.clusterSize(48).weight(30).layer(GTNNWorldGenLayers.AD).density(0.4f).dimensions(GTNNWorld.VENUS)
             .heightRangeUniform(10, 90).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1450,7 +1492,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(10).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.GLACIO)
             .heightRangeUniform(-5, 30).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     3
@@ -1475,7 +1517,7 @@ object GTNNOres {
         vein.clusterSize(24).weight(10).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.GLACIO)
             .heightRangeUniform(-50, -10).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -1504,7 +1546,7 @@ object GTNNOres {
         vein.clusterSize(36).weight(60).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.GLACIO)
             .heightRangeUniform(-50, -10).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -1529,7 +1571,7 @@ object GTNNOres {
         vein.clusterSize(36).weight(60).layer(GTNNWorldGenLayers.AD).density(0.2f).dimensions(GTNNWorld.GLACIO)
             .heightRangeUniform(-10, 30).discardChanceOnAirExposure(0f)
             .layeredVeinGenerator { generator: LayeredVeinGenerator ->
-                generator.buildLayerPattern { pattern: GTLayerPattern.Builder ->
+                generator.layerPattern(vein) { pattern: GTLayerPattern.Builder ->
                         pattern.layer { l: GTLayerPattern.Layer.Builder ->
                                 l.weight(
                                     2
@@ -1552,15 +1594,35 @@ object GTNNOres {
     }
 
     fun create(name: String?, config: Consumer<GTOreDefinition>?, alwaysCreate: Boolean): GTOreDefinition {
+        //? if forge {
         return if (alwaysCreate) {
             GTOres.create(id(name!!), config)
         } else GTOres.blankOreDefinition()
+        //?}
+        //? if neoforge {
+        /*
+        if (alwaysCreate) GTOreVeins.create(id(name!!))
+        val definition = GTOreVeins.blankOreDefinition(BuiltInRegistries.BIOME)
+        config?.accept(definition)
+        return definition
+        */
+        //?}
     }
 
     fun create(name: String?, config: Consumer<GTOreDefinition>?): GTOreDefinition {
+        //? if forge {
         return if (isAdAstraLoaded()) {
             GTOres.create(id(name!!), config)
         } else GTOres.blankOreDefinition()
+        //?}
+        //? if neoforge {
+        /*
+        if (isAdAstraLoaded()) GTOreVeins.create(id(name!!))
+        val definition = GTOreVeins.blankOreDefinition(BuiltInRegistries.BIOME)
+        config?.accept(definition)
+        return definition
+        */
+        //?}
     }
 
     fun init() {

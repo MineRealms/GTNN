@@ -154,7 +154,10 @@ public class GTNNMaterials extends Material {
     }
 
     public static void modify() {
+        //? if forge {
         if (GTNNIntegration.INSTANCE.isBotaniaLoaded()) BotaniaMaterialsModification.INSTANCE.init();
+        //?}
+
     }
 
     public static void addDust(Material material) {

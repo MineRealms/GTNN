@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.mixin.mc;
 
 import net.minecraft.server.MinecraftServer;
@@ -25,3 +26,4 @@ public class MinecraftServerMixin {
         return packResources;
     }
 }
+//?}

@@ -24,7 +24,10 @@ object GTNNRecipes {
         BrineChain.init(provider)
         if (getServerConfig().enableHarderPlatinumLine) PlatinumLine.init(provider)
         if (getServerConfig().enableHarderNaquadahLine) NaquadahLine.init(provider)
+        //? if forge {
         if (isAdAstraLoaded()) AdAstraRecipes.init(provider)
+        //?}
+
     }
 
     fun dur(seconds: Double): Int {

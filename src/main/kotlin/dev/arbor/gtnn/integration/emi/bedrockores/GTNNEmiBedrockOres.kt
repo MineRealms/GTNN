@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.integration.emi.bedrockores
 
 import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe
@@ -24,3 +25,4 @@ class GTNNEmiBedrockOres(oreVeins: Pair<ResourceKey<Level>, HashMap<ItemStack, I
     }
 
 }
+//?}

@@ -15,6 +15,7 @@ import dev.arbor.gtnn.data.item.GTNNItems
 import dev.arbor.gtnn.data.GTNNMachines.STONE_BEDROCK_ORE_MACHINE
 import dev.arbor.gtnn.data.GTNNMaterials.Cerrobase140
 import dev.arbor.gtnn.data.GTNNRecipes
+import dev.arbor.gtnn.extension.StringExtension.rl
 import net.mehvahdjukaar.supplementaries.Supplementaries
 import net.mehvahdjukaar.supplementaries.reg.ModRegistry
 import net.minecraft.data.recipes.FinishedRecipe
@@ -270,14 +271,14 @@ object DefaultRecipes {
             get() = if (isCCTweakedLoaded()) dan200.computercraft.shared.ModRegistry.Blocks.COMPUTER_NORMAL else GTNNItems.COMPUTER
 
         fun removeRecipes(consumer: Consumer<ResourceLocation>) {
-            consumer.accept(ResourceLocation("minecraft:lightning_rod"))
+            consumer.accept("minecraft:lightning_rod".rl())
             if (isSupplementariesLoaded()) {
                 consumer.accept(Supplementaries.res("bomb"))
             }
             if (isCCTweakedLoaded()) {
-                consumer.accept(ResourceLocation("computercraft", "computer_normal"))
-                consumer.accept(ResourceLocation("computercraft", "computer_advanced"))
-                consumer.accept(ResourceLocation("computercraft", "computer_advanced_upgrade"))
+                consumer.accept("computer_normal".rl("computercraft"))
+                consumer.accept("computer_advanced".rl("computercraft"))
+                consumer.accept("computer_advanced_upgrade".rl("computercraft"))
             }
         }
     }

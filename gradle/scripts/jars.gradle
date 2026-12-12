@@ -3,10 +3,14 @@ tasks.register('slimJar', Jar) {
     from sourceSets.main.output
 }
 
-obfuscation {
-    reobfuscate(tasks.named('slimJar'), sourceSets.main) {
-        archiveClassifier = "slim"
+if (mod_loader == 'forge') {
+    obfuscation {
+        reobfuscate(tasks.named('slimJar'), sourceSets.main) {
+            archiveClassifier = "slim"
+        }
     }
+    jar.archiveClassifier = "dev"
+    reobfJar.archiveClassifier = ""
 }
 
 tasks.register('sourcesJar', Jar) {
@@ -14,24 +18,16 @@ tasks.register('sourcesJar', Jar) {
     from sourceSets.main.allSource
 }
 
-jar.archiveClassifier = "dev"
-reobfJar.archiveClassifier = ""
-
-base {
-    archivesName = "${project.name}-${libs.versions.minecraft.get()}"
-}
-
 afterEvaluate {
     tasks.withType(org.gradle.jvm.tasks.Jar).configureEach {
         destinationDirectory = file('build/libs/')
         manifest.attributes([
-                'MixinConfigs': 'gtnn.mixins.json',
                 'Specification-Title': project.name,
                 'Specification-Version': mod_version,
                 'Specification-Vendor': 'Arborsm',
                 'Implementation-Title': base.archivesName,
                 'Implementation-Version': version,
                 'Implementation-Vendor': 'Arborsm',
-        ])
+        ] + (mod_loader == 'forge' ? ['MixinConfigs': 'gtnn.mixins.json'] : [:]))
     }
 }

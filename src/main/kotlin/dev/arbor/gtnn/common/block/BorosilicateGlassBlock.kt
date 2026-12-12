@@ -8,14 +8,30 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+//? if forge {
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.block.GlassBlock
+//?} else {
+/*
+import net.minecraft.world.item.Item
+import net.minecraft.world.level.block.Block
+*/
+//?}
 import java.util.*
 
 class BorosilicateGlassBlock(
     properties: Properties
-) : GlassBlock(properties), ITierBlock {
+) :
+    //? if forge {
+    GlassBlock(properties),
+    //?} else {
+    /*
+    Block(properties),
+    */
+    //?}
+    ITierBlock {
 
+    //? if forge {
     override fun appendHoverText(
         stack: ItemStack,
         level: BlockGetter?,
@@ -25,6 +41,19 @@ class BorosilicateGlassBlock(
         tooltip += Component.translatable("${stack.descriptionId}.desc")
         super.appendHoverText(stack, level, tooltip, flag)
     }
+    //?} else {
+    /*
+    override fun appendHoverText(
+        stack: ItemStack,
+        context: Item.TooltipContext,
+        tooltip: MutableList<Component>,
+        flag: TooltipFlag
+    ) {
+        tooltip += Component.translatable("${stack.descriptionId}.desc")
+        super.appendHoverText(stack, context, tooltip, flag)
+    }
+    */
+    //?}
 
     enum class Type(override val tier: Int) : ITierGlassType {
         BOROSILICATE(HV),

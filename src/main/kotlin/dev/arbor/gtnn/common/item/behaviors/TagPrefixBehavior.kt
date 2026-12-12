@@ -12,7 +12,9 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+//? if forge {
 import net.minecraft.world.level.Level
+//?}
 import net.minecraftforge.api.distmarker.Dist
 import net.minecraftforge.api.distmarker.OnlyIn
 
@@ -26,6 +28,7 @@ class TagPrefixBehavior(private val tagPrefix: TagPrefix, val material: Material
         }
     }
 
+    //? if forge {
     override fun appendHoverText(
         stack: ItemStack,
         level: Level?,
@@ -36,6 +39,20 @@ class TagPrefixBehavior(private val tagPrefix: TagPrefix, val material: Material
             tagPrefix.tooltip()!!.accept(material, tooltipComponents)
         }
     }
+    //?} else {
+    /*
+    override fun appendHoverText(
+        stack: ItemStack,
+        context: Item.TooltipContext,
+        tooltipComponents: List<Component>,
+        isAdvanced: TooltipFlag
+    ) {
+        if (tagPrefix.tooltip() != null) {
+            tagPrefix.tooltip()!!.accept(material, tooltipComponents)
+        }
+    }
+    */
+    //?}
 
     override fun getItemName(stack: ItemStack): Component? {
         return tagPrefix.getLocalizedName(material)

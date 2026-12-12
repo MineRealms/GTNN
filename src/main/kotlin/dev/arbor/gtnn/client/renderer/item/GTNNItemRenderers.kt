@@ -10,6 +10,12 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.Tesselator
 import com.mojang.blaze3d.vertex.VertexFormat
+//? if neoforge {
+/*
+import com.mojang.blaze3d.vertex.ByteBufferBuilder
+import com.mojang.blaze3d.vertex.BufferUploader
+*/
+//?}
 import dev.arbor.gtnn.GTNN
 import dev.arbor.gtnn.api.item.INNItemRendererProvider
 import dev.arbor.gtnn.extension.RenderOps
@@ -103,14 +109,27 @@ class SuperscriptItemRenderer : WrappedItemRenderer() {
 
         if (transformType == ItemDisplayContext.GUI && texture != null) {
             // 渲染基础物品
+            //? if forge {
             val tess = Tesselator.getInstance()
             val immediateBuffer = MultiBufferSource.immediate(tess.builder)
+            //?} else {
+            /*
+            val immediateBuffer = MultiBufferSource.immediate(ByteBufferBuilder(256))
+            */
+            //?}
             vanillaRender(stack, transformType, leftHand, poseStack, immediateBuffer, combinedLight, combinedOverlay, vanillaModel)
             immediateBuffer.endBatch()
 
             // 准备渲染上标纹理
+            //? if forge {
             val buf = tess.builder
             buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX)
+            //?} else {
+            /*
+            val overlayTess = Tesselator.getInstance()
+            val buf = overlayTess.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX)
+            */
+            //?}
 
             poseStack.pushPose()
             poseStack.translate(-0.5f, -0.5f, -0.5f)
@@ -125,11 +144,26 @@ class SuperscriptItemRenderer : WrappedItemRenderer() {
             val maxV = sprite.v1
 
             val posMatrix = poseStack.last().pose()
+            //? if forge {
             buf.vertex(posMatrix, 1f, 1f, 0f).uv(maxU, minV).endVertex()
             buf.vertex(posMatrix, 0f, 1f, 0f).uv(minU, minV).endVertex()
             buf.vertex(posMatrix, 0f, 0f, 0f).uv(minU, maxV).endVertex()
             buf.vertex(posMatrix, 1f, 0f, 0f).uv(maxU, maxV).endVertex()
+            //?} else {
+            /*
+            buf.addVertex(posMatrix, 1f, 1f, 0f).setUv(maxU, minV)
+            buf.addVertex(posMatrix, 0f, 1f, 0f).setUv(minU, minV)
+            buf.addVertex(posMatrix, 0f, 0f, 0f).setUv(minU, maxV)
+            buf.addVertex(posMatrix, 1f, 0f, 0f).setUv(maxU, maxV)
+            */
+            //?}
+            //? if forge {
             tess.end()
+            //?} else {
+            /*
+            BufferUploader.drawWithShader(buf.buildOrThrow())
+            */
+            //?}
 
             poseStack.popPose()
         } else {

@@ -10,6 +10,7 @@ import dev.arbor.gtnn.GTNNRegistries
 import dev.arbor.gtnn.common.item.EtchedItem
 import dev.arbor.gtnn.data.GTNNCreativeModeTabs
 import dev.arbor.gtnn.data.GTNNModels
+import dev.arbor.gtnn.extension.StringExtension.rl
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Item
@@ -428,7 +429,7 @@ object GTNNCircuitItems {
             }
             .model(
                 GTNNModels.simpleCustomModel(
-                    ResourceLocation("item/generated"),
+                    "item/generated".rl(),
                 baseTexture,
                 GTNN.id("item/voltage_overlay/$voltage"),
                 GTNN.id("item/circuit_type_overlay/$circuitType")))
@@ -449,7 +450,7 @@ object GTNNCircuitItems {
             }
             .model(
                 GTNNModels.simpleCustomModel(
-                    ResourceLocation("item/generated"),
+                    "item/generated".rl(),
                 baseTexture,
                 GTNN.id("item/voltage_overlay/$voltage"),
                 GTNN.id("item/circuit_type_overlay/$circuitType")
@@ -471,7 +472,7 @@ object GTNNCircuitItems {
             }
             .model(
                 GTNNModels.simpleCustomModel(
-                    ResourceLocation("item/generated"),
+                    "item/generated".rl(),
                 baseTexture,
                 GTNN.id("item/voltage_overlay/$voltage"),
                 GTNN.id("item/circuit_type_overlay/$circuitType")

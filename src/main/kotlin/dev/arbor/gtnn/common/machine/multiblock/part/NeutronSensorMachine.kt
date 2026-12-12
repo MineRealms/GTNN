@@ -145,9 +145,17 @@ class NeutronSensorMachine(holder: IMachineBlockEntity) : TieredPartMachine(hold
         return 0
     }
 
+    //? if forge {
     override fun canConnectRedstone(side: Direction): Boolean {
         return false
     }
+    //?} else {
+    /*
+    override fun canConnectRedstone(side: Direction?): Boolean {
+        return false
+    }
+    */
+    //?}
 
     //////////////////////////////////////
     //**********     Data     **********//

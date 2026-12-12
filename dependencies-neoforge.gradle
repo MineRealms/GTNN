@@ -1,0 +1,45 @@
+// NeoForge 1.21.1 dependency set. Coordinates follow GTM 1.21's own
+// gradle/forge.versions.toml so the shared v7 source can compile unchanged.
+dependencies {
+    compileOnly "org.jetbrains:annotations:24.1.0"
+
+    // Kotlin language loader.
+    implementation "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
+    jarJar "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
+
+    // Mixin annotation processing.
+    annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:${mixin_extras_version}"
+    compileOnly "io.github.llamalad7:mixinextras-neoforge:${mixin_extras_version}"
+
+    // GTM 7.5.x: same API generation as the canonical 1.20.1 node.
+    implementation "com.gregtechceu.gtceu:gtceu-1.21.1:${gtm_version}"
+
+    // Registrate and Configuration versions required by GTM 1.21.1.
+    implementation "com.tterrag.registrate:Registrate:${registrate_version}"
+    implementation "dev.toma.configuration:configuration-1.21.1:${configuration_version}-neoforge"
+
+    // GTM's machine builders inherit from KubeJS BuilderBase on 1.21.1.
+    implementation "dev.latvian.mods:kubejs-neoforge:2101.7.2-build.336"
+    implementation "dev.latvian.mods:rhino:2101.2.7-build.81"
+    implementation "dev.architectury:architectury-neoforge:13.0.8"
+
+    // Recipe viewers / WAILA used by shared integration code.
+    compileOnly "dev.emi:emi-neoforge:1.1.22+1.21.1"
+    compileOnly "mezz.jei:jei-1.21.1-common-api:19.25.1.328"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.25.1.328"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge:19.25.1.328"
+    compileOnly "maven.modrinth:jade:15.10.0+neoforge"
+
+    // Other compile-time integrations present in the shared source.
+    compileOnly "org.appliedenergistics:appliedenergistics2:19.2.8"
+    compileOnly "com.simibubi.create:create-1.21.1:6.0.8-168:slim"
+    compileOnly "net.createmod.ponder:Ponder-NeoForge-1.21.1:1.0.64"
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.5"
+    compileOnly "top.theillusivec4.curios:curios-neoforge:9.4.2+1.21.1"
+    compileOnly "cc.tweaked:cc-tweaked-1.21.1-core-api:1.116.0"
+    compileOnly "cc.tweaked:cc-tweaked-1.21.1-forge-api:1.116.0"
+    compileOnly "cc.tweaked:cc-tweaked-1.21.1-forge:1.116.0"
+    compileOnly("maven.modrinth:ad-astra:1.16.26") { transitive = false }
+    compileOnly("maven.modrinth:supplementaries:1.21.1-4.1.6") { transitive = false }
+}

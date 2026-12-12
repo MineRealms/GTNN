@@ -7,6 +7,12 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.Tesselator
 import com.mojang.blaze3d.vertex.VertexFormat
+//? if neoforge {
+/*
+import com.mojang.blaze3d.vertex.BufferBuilder
+import com.mojang.blaze3d.vertex.BufferUploader
+*/
+//?}
 import dev.arbor.gtnn.common.item.behaviors.StructureWriteBehavior
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
@@ -39,10 +45,16 @@ object StructureSelectRenderer {
         )
 
         val tesselator = Tesselator.getInstance()
+        //? if forge {
         val buffer = tesselator.builder
 
         // 渲染立方体面
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR)
+        //?} else {
+        /*
+        var buffer: BufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR)
+        */
+        //?}
         RenderSystem.setShader { GameRenderer.getPositionColorShader() }
 
         RenderBufferUtils.renderCubeFace(
@@ -58,10 +70,23 @@ object StructureSelectRenderer {
             true
         )
 
+        //? if forge {
         tesselator.end()
+        //?} else {
+        /*
+        BufferUploader.drawWithShader(buffer.buildOrThrow())
+        */
+        //?}
 
         // 渲染立方体框架
+        //? if forge {
         buffer.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL)
+        //?} else {
+        /*
+        BufferUploader.drawWithShader(buffer.buildOrThrow())
+        buffer = tesselator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL)
+        */
+        //?}
         RenderSystem.setShader { GameRenderer.getRendertypeLinesShader() }
         RenderSystem.lineWidth(3f)
 
@@ -77,7 +102,13 @@ object StructureSelectRenderer {
             0f, 0f, 1f, 0.5f
         )
 
+        //? if forge {
         tesselator.end()
+        //?} else {
+        /*
+        BufferUploader.drawWithShader(buffer.buildOrThrow())
+        */
+        //?}
 
         // 恢复渲染状态
         RenderSystem.enableCull()

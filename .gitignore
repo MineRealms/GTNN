@@ -3,6 +3,8 @@
 /.vscode/
 /.kotlin/
 /build/
+/versions/*/build/
+/versions/*/.gradle/
 /run-data/
 /run/
 /src/generated/resources/.cache

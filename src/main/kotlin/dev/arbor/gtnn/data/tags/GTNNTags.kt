@@ -8,9 +8,12 @@ import net.minecraft.world.level.block.Block
 
 object GTNNTags {
     fun initBlock(provider: RegistrateTagsProvider<Block?>) {
+        //? if forge {
         if (GTNNIntegration.isAdAstraLoaded()) {
             AdAstraTag.init(provider)
         }
+        //?}
+
     }
 
     val AD_ASTRA_STONES: TagKey<Block?> = TagUtil.createBlockTag("ad_astra_stones")

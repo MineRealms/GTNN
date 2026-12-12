@@ -15,6 +15,11 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper
 import com.gregtechceu.gtceu.common.data.GTBlocks
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes
+//? if neoforge {
+/*
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents
+*/
+//?}
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine
 import com.gregtechceu.gtceu.config.ConfigHolder
 import com.gregtechceu.gtceu.utils.GTUtil
@@ -37,7 +42,13 @@ class CircuitAssemblyLineMachine(
 
     @Persisted
     val templateInventory: NotifiableItemStackHandler = NotifiableItemStackHandler(this, 1, IO.IN, IO.NONE).apply {
+        //? if forge {
         setFilter(ResearchManager::hasResearchTag)
+        //?} else {
+        /*
+        setFilter { stack -> stack.get(GTDataComponents.RESEARCH_ITEM) != null }
+        */
+        //?}
     }
 
     @DropSaved
@@ -86,10 +97,19 @@ class CircuitAssemblyLineMachine(
     }
 
     fun checkResearch(recipe: GTRecipe): Boolean {
+        //? if forge {
         val researchData = ResearchManager.readResearchId(templateInventory.getStackInSlot(0)) ?: return false
         if (researchData.recipeType != CIRCUIT_ASSEMBLY_LINE_RECIPES) return false
 
         val recipes = researchData.recipeType.getDataStickEntry(researchData.researchId) ?: return false
+        //?} else {
+        /*
+        val researchData = templateInventory.getStackInSlot(0).get(GTDataComponents.RESEARCH_ITEM) ?: return false
+        if (researchData.recipeType() != CIRCUIT_ASSEMBLY_LINE_RECIPES) return false
+
+        val recipes = researchData.recipeType().getDataStickEntry(researchData.researchId()) ?: return false
+        */
+        //?}
         return recipes.contains(recipe)
     }
 

@@ -35,7 +35,13 @@ object FaceQuadBakery {
         emissivity: Int,
         shade: Boolean
     ): BakedQuad {
+        //? if forge {
         val quad = FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, rotation, null, shade, MODEL)
+        //?} else {
+        /*
+        val quad = FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, rotation, null, shade)
+        */
+        //?}
         QuadTransformers.settingEmissivity(emissivity).processInPlace(quad)
         return quad
     }

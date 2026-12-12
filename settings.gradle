@@ -1,15 +1,28 @@
 pluginManagement {
     repositories {
+        maven { url = "https://maven.minecraftforge.net/" }
+        maven { url = "https://maven.neoforged.net/releases" }
         maven { url = "https://maven.fabricmc.net/" }
         maven { url = "https://maven.architectury.dev/" }
-        maven { url = "https://maven.minecraftforge.net/" }
         maven { url = "https://maven.quiltmc.org/repository/release" }
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    id 'dev.kikugie.stonecutter' version '0.9.8'
+}
+
+// Stonecutter multi-version layout. 1.20.1-forge is the canonical node: the root `src/` tree is
+// its source, and the 1.21.1-neoforge node is generated from it by the replacements in
+// stonecutter.gradle plus node-specific sources in versions/<node>/src/.
+stonecutter {
+    create(rootProject) {
+        versions(['1.20.1-forge': '1.20.1'])
+        versions(['1.21.1-neoforge': '1.21.1'])
+    }
 }
 
 dependencyResolutionManagement {
@@ -23,4 +36,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "${mod_id}"
+rootProject.name = 'gtnn'

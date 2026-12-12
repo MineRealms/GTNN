@@ -20,11 +20,19 @@ import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder
 import dev.arbor.gtnn.common.item.behaviors.CatalystBehavior
 import net.minecraft.MethodsReturnNonnullByDefault
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
 import java.util.function.IntFunction
 import javax.annotation.ParametersAreNonnullByDefault
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+
+//? if neoforge {
+/*
+private fun ItemStack.copyWithCount(count: Int): ItemStack = copy().apply { this.count = count }
+*/
+//?}
+
 class CatalystHatchPartMachine(holder: IMachineBlockEntity) : TieredIOPartMachine(holder, GTValues.IV, IO.IN) {
     @Persisted
     val buffer: NotifiableItemStackHandler = NotifiableItemStackHandler(this, 16, IO.NONE, IO.BOTH)

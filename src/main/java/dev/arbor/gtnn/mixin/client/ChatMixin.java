@@ -68,31 +68,65 @@ public class ChatMixin {
         } catch (Exception ignored) {}
     }
 
+    //? if forge {
     @Inject(method = "render",
             at = @At(
                      value = "INVOKE",
                      target = "Lnet/minecraft/client/GuiMessage$Line;addedTime()I"))
+    //?} else {
+    /*
+    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIIZ)V",
+            at = @At(
+                     value = "INVOKE",
+                     target = "Lnet/minecraft/client/GuiMessage$Line;addedTime()I",
+                     remap = false),
+            remap = false)
+    */
+    //?}
     public void getChatLineIndex(CallbackInfo ci, @Local(ordinal = 13) int chatLineIndex) {
         // Capture which chat line is currently being rendered
         this.arborCore$chatLineIndex = chatLineIndex;
     }
 
+    //? if forge {
     @ModifyArg(method = "render",
                index = 1,
                at = @At(
                         value = "INVOKE",
                         target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V",
                         ordinal = 1))
+    //?} else {
+    /*
+    @ModifyArg(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIIZ)V",
+               index = 1,
+               at = @At(
+                        value = "INVOKE",
+                        target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V",
+                        ordinal = 1,
+                        remap = false),
+               remap = false)
+    */
+    //?}
     private float applyYOffset(float y) {
         if (GTNN.getClientConfig().addChatAnimation) arborCore$calculateYOffset();
         // Apply the offset
         return y + arborCore$chatDisplacementY;
     }
 
+    //? if forge {
     @ModifyVariable(method = "render",
                     ordinal = 3,
                     at = @At(
                              value = "STORE"))
+    //?} else {
+    /*
+    @ModifyVariable(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIIZ)V",
+                    ordinal = 3,
+                    at = @At(
+                             value = "STORE"),
+                    remap = false)
+    */
+    //?}
     private double modifyOpacity(double originalOpacity) {
         double opacity = originalOpacity;
         // Calculate current required opacity for currently rendered line to achieve fade in effect
@@ -108,19 +142,38 @@ public class ChatMixin {
         return opacity;
     }
 
+    //? if forge {
     @ModifyVariable(method = "render",
                     at = @At(
                              value = "STORE"))
+    //?} else {
+    /*
+    @ModifyVariable(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIIZ)V",
+                    at = @At(
+                             value = "STORE"),
+                    remap = false)
+    */
+    //?}
     private GuiMessageTag removeMessageIndicator(GuiMessageTag messageIndicator) {
         if (!GTNN.getClientConfig().addChatAnimation) return messageIndicator;
         // Don't allow the chat indicator bar to be rendered
         return null;
     }
 
+    //? if forge {
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;ILnet/minecraft/client/GuiMessageTag;Z)V",
             at = @At("TAIL"))
     private void addMessage(Component message, MessageSignature signature, int ticks, GuiMessageTag indicator,
                             boolean refresh, CallbackInfo ci) {
+    //?} else {
+    /*
+    @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
+            at = @At("TAIL"),
+            remap = false)
+    private void addMessage(Component message, MessageSignature signature, GuiMessageTag indicator,
+                            CallbackInfo ci) {
+    */
+    //?}
         if (GTNN.getClientConfig().addChatAnimation) {
             arborCore$messageTimestamps.add(0, System.currentTimeMillis());
             while (this.arborCore$messageTimestamps.size() > this.trimmedMessages.size()) {

@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.data.tags
 
 import com.tterrag.registrate.providers.RegistrateTagsProvider
@@ -34,3 +35,4 @@ object AdAstraTag {
         }
     }
 }
+//?}

@@ -1,0 +1,154 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+}
+
+// 1.20.1 Forge is canonical. The 1.21.1 NeoForge node uses the same GTM 7.5.x API,
+// so only Minecraft/Forge package and signature changes are rewritten here.
+stonecutter.active('1.20.1-forge')
+
+stonecutter.parameters {
+    def neo = current.project.endsWith('-neoforge')
+    constants {
+        put('forge', !neo)
+        put('neoforge', neo)
+    }
+    replacements {
+        if (!neo) return
+
+        // ResourceLocation constructor migration is handled explicitly in StringExtension.kt
+        // and by callers using String.rl()/String.rl(namespace); generic regex rewrites were
+        // too broad for 1.21.1.
+        // 1.21 removed GameRenderer#getPositionColorTexShader.
+        string(neo) { replace('GameRenderer.getPositionColorTexShader()', 'GameRenderer.getPositionTexShader()') }
+        // IItemComponent's use() still returns InteractionResultHolder, not ItemInteractionResult.
+        string(neo) { replace('ItemInteractionResultHolder', 'InteractionResultHolder') }
+        string(neo) { replace('import net.minecraft.world.ItemInteractionResultHolder', 'import net.minecraft.world.InteractionResultHolder') }
+
+        // Recipe datagen now emits RecipeOutput rather than FinishedRecipe.
+        string(neo) { replace('import net.minecraft.data.recipes.FinishedRecipe', 'import net.minecraft.data.recipes.RecipeOutput') }
+        string(neo) { replace('Consumer<FinishedRecipe>', 'RecipeOutput') }
+
+        // GTM 1.21.1 replaced ComponentItem.create(Properties) with the constructor.
+        string(neo) { replace('ComponentItem.create(', 'ComponentItem(') }
+        string(neo) { replace('ComponentItem::create', '::ComponentItem') }
+
+        // GTM 1.21 addon lifecycle and common API moves (same rules GTCA uses).
+        string(neo) { replace('@GTAddon', '@GTAddon(GTNN.MOD_ID)') }
+        string(neo) { replace('com.gregtechceu.gtceu.api.data.chemical.material.event.MaterialEvent', 'com.gregtechceu.gtceu.api.data.chemical.material.event.PostMaterialEvent') }
+        string(neo) { replace('.buildRawRecipe()', '.build()') }
+        string(neo) { replace('com.gregtechceu.gtceu.common.data.GTOres', 'com.gregtechceu.gtceu.common.data.GTOreVeins') }
+        string(neo) { replace('com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient', 'net.neoforged.neoforge.fluids.crafting.FluidIngredient') }
+        string(neo) { replace('com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient', 'net.neoforged.neoforge.common.crafting.SizedIngredient') }
+        string(neo) { replace('com.gregtechceu.gtceu.common.item.TooltipBehavior', 'com.gregtechceu.gtceu.common.item.behavior.TooltipBehavior') }
+        string(neo) { replace('com.gregtechceu.gtceu.api.data.tag.TagUtil', 'com.gregtechceu.gtceu.utils.TagUtil') }
+        string(neo) { replace('import com.gregtechceu.gtceu.core.mixins.IngredientAccessor', '// IngredientAccessor is gone in GTM 1.21') }
+        string(neo) { replace('import com.gregtechceu.gtceu.core.mixins.TagValueAccessor', '// TagValueAccessor is gone in GTM 1.21') }
+        string(neo) { replace('(input.getInner() as IngredientAccessor).values', 'input.ingredient().getValues()') }
+        string(neo) { replace('(input.inner as IngredientAccessor).values', 'input.ingredient().getValues()') }
+        string(neo) { replace('input.getAmount()', 'input.count()') }
+        string(neo) { replace('input.getInner()', 'input.ingredient()') }
+        string(neo) { replace('(value as TagValueAccessor).tag', '(value as Ingredient.TagValue).tag()') }
+        string(neo) { replace('SizedIngredient.create(', 'SizedIngredient(') }
+        string(neo) { replace('val copy = fluidIngredient!!.copy()', 'val copy = net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(fluidIngredient!!.ingredient(), fluidIngredient!!.amount() * 48)') }
+        string(neo) { replace('copy.setAmount(copy.amount * 48)', '// amount is applied in the SizedFluidIngredient constructor') }
+        string(neo) { replace('GTRegistries.RECIPE_CONDITIONS.register(', 'net.minecraft.core.Registry.register(GTRegistries.RECIPE_CONDITIONS, ') }
+        // GTM 1.21 IInteractionItem still uses InteractionResult / InteractionResultHolder.
+        // Do not rewrite these to ItemInteractionResult; only vanilla Item overrides use that type.
+        string(neo) { replace('TagPrefix.getPrefix(', 'TagPrefix.get(') }
+        string(neo) { replace('GTMaterials.OilHeavy', 'GTMaterials.HeavyOil') }
+        string(neo) { replace('GTMaterials.OilLight', 'GTMaterials.LightOil') }
+        string(neo) { replace('GlassBlock::new', 'Block::new') }
+        string(neo) { replace('import net.minecraft.world.level.block.GlassBlock', 'import net.minecraft.world.level.block.Block') }
+        string(neo) { replace(': GlassBlock(properties)', ': Block(properties)') }
+        string(neo) { replace('GTOreVeins.blankOreDefinition(BuiltInRegistries.BIOME)', 'GTOreVeins.blankOreDefinition(biomeHolderGetter())') }
+        string(neo) { replace('import earth.terrarium.adastra.common.registry.ModBlocks', '// Ad Astra has no 1.21.1 NeoForge API in this build') }
+        string(neo) { replace('import vazkii.botania.common.block.BotaniaBlocks', '// Botania integration is Forge-only in this build') }
+        string(neo) { replace('import vazkii.botania.common.item.BotaniaItems', '// Botania integration is Forge-only in this build') }
+        string(neo) { replace('if (GTNNIntegration.INSTANCE.isBotaniaLoaded()) BotaniaMaterialsModification.INSTANCE.init();', '// Botania integration is Forge-only in this build') }
+        [
+            'ModBlocks.MOON_STONE.get().defaultBlockState()': 'Blocks.STONE.defaultBlockState()',
+            'ModBlocks.VENUS_STONE.get().defaultBlockState()': 'Blocks.STONE.defaultBlockState()',
+            'ModBlocks.MARS_STONE.get().defaultBlockState()': 'Blocks.STONE.defaultBlockState()',
+            'ModBlocks.MERCURY_STONE.get().defaultBlockState()': 'Blocks.STONE.defaultBlockState()',
+            'ModBlocks.GLACIO_STONE.get().defaultBlockState()': 'Blocks.STONE.defaultBlockState()',
+        ].each { before, after -> string(neo) { replace(before, after) } }
+
+        // Registrate 1.21: RegistryEntry has two type parameters.
+        regex(neo) {
+            replace('RegistryEntry<CreativeModeTab>', 'RegistryEntry<CreativeModeTab, CreativeModeTab>',
+                    'RegistryEntry<CreativeModeTab, CreativeModeTab>', 'RegistryEntry<CreativeModeTab>')
+        }
+        regex(neo) {
+            replace('creativeModeTab\\s*\\{\\s*([^}]+)\\s*\\}', 'creativeModeTab($1)',
+                    'creativeModeTab\\(([^)]+)\\)', 'creativeModeTab { $1 }')
+        }
+
+        // Recipe conditions must use MapCodec on 1.21.1.
+        ['TierCasingCondition', 'PlantCasingCondition', 'NeutronActivatorCondition', 'GTPPMachineRender'].each { name ->
+            string(neo) { replace("Codec<${name}> = RecordCodecBuilder", "MapCodec<${name}> = RecordCodecBuilder") }
+            string(neo) { replace(".create { instance: RecordCodecBuilder.Instance<${name}>", ".mapCodec { instance: RecordCodecBuilder.Instance<${name}>") }
+        }
+        string(neo) { replace('import com.mojang.serialization.codecs.RecordCodecBuilder', 'import com.mojang.serialization.codecs.RecordCodecBuilder\nimport com.mojang.serialization.MapCodec') }
+
+        // GTM 1.21 worldgen layers use ResourceKey<Level> instead of ResourceLocation.
+        string(neo) { replace('private val levels: Set<ResourceLocation>', 'private val levels: Set<ResourceKey<Level>>') }
+        string(neo) { replace('setOf(MOON, MARS, MERCURY, VENUS, GLACIO)', 'setOf(ResourceKey.create(Registries.DIMENSION, MOON), ResourceKey.create(Registries.DIMENSION, MARS), ResourceKey.create(Registries.DIMENSION, MERCURY), ResourceKey.create(Registries.DIMENSION, VENUS), ResourceKey.create(Registries.DIMENSION, GLACIO))') }
+        string(neo) { replace('setOf(TWILIGHT_FOREST)', 'setOf(ResourceKey.create(Registries.DIMENSION, TWILIGHT_FOREST))') }
+        string(neo) { replace('fun getLevels(): Set<ResourceLocation>', 'fun getLevels(): Set<ResourceKey<Level>>') }
+        string(neo) { replace('fun isApplicableForLevel(level: ResourceLocation)', 'fun isApplicableForLevel(level: ResourceKey<Level>)') }
+
+        // Forge -> NeoForge package moves. Order matters: specific first, generic fallback last.
+        [
+            'net.minecraftforge.eventbus.api.': 'net.neoforged.bus.api.',
+            'net.minecraftforge.api.distmarker.': 'net.neoforged.api.distmarker.',
+            'net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext': 'net.neoforged.fml.ModLoadingContext',
+            'FMLJavaModLoadingContext.get().modEventBus': 'ModLoadingContext.get().activeContainer.eventBus',
+            'FMLJavaModLoadingContext.get().getModEventBus()': 'ModLoadingContext.get().getActiveContainer().getEventBus()',
+            'Mod.EventBusSubscriber.Bus.MOD.bus().get()': 'ModLoadingContext.get().activeContainer.eventBus',
+            'net.minecraftforge.fml.': 'net.neoforged.fml.',
+            'net.minecraftforge.common.MinecraftForge': 'net.neoforged.neoforge.common.NeoForge',
+            'net.minecraftforge.registries.ForgeRegistries': 'net.neoforged.neoforge.registries.NeoForgeRegistries',
+            'net.minecraftforge.fluids.FluidStack': 'net.neoforged.neoforge.fluids.FluidStack',
+            'net.minecraft.network.FriendlyByteBuf': 'net.minecraft.network.RegistryFriendlyByteBuf',
+            'net.minecraftforge.client.model.data.ModelData': 'net.neoforged.neoforge.client.model.data.ModelData',
+            'net.minecraftforge.common.data.LanguageProvider': 'net.neoforged.neoforge.common.data.LanguageProvider',
+            'net.minecraftforge.common.ForgeConfigSpec': 'net.neoforged.neoforge.common.ModConfigSpec',
+            'net.minecraftforge.client.ForgeHooksClient': 'net.neoforged.neoforge.client.ClientHooks',
+            'net.minecraftforge.common.ToolActions': 'net.neoforged.neoforge.common.ItemAbilities',
+            'net.minecraftforge.': 'net.neoforged.neoforge.',
+            'Mod.EventBusSubscriber.Bus.FORGE': 'net.neoforged.fml.common.EventBusSubscriber.Bus.GAME',
+            'Mod.EventBusSubscriber.Bus.MOD': 'net.neoforged.fml.common.EventBusSubscriber.Bus.MOD',
+            'Mod.EventBusSubscriber': 'net.neoforged.fml.common.EventBusSubscriber',
+            'ModLoadingContext.get().registerConfig(': 'ModLoadingContext.get().getActiveContainer().registerConfig('
+        ].each { before, after -> string(neo) { replace(before, after) } }
+
+        // Bare symbols whose names changed on NeoForge.
+        [MinecraftForge: 'NeoForge', ForgeRegistries: 'NeoForgeRegistries',
+         ForgeConfigSpec: 'ModConfigSpec', ForgeHooksClient: 'ClientHooks',
+         ToolActions: 'ItemAbilities', FriendlyByteBuf: 'RegistryFriendlyByteBuf', ForgeRenderTypes: 'NeoForgeRenderTypes',
+         ForgeFaceData: 'NeoForgeFaceData'].each { before, after ->
+            regex(neo) { replace('\\b' + before + '\\b', after, '\\b' + after + '\\b', before) }
+        }
+
+        // Mixin targets embed the Forge package in the descriptor string.
+        string(neo) {
+            replace('Lnet/minecraftforge/client/model/data/ModelData;',
+                    'Lnet/neoforged/neoforge/client/model/data/ModelData;')
+        }
+    }
+}
+
+// Collect the two production jars into one directory for local inspection.
+tasks.register('buildAndCollect', Sync) {
+    group = 'build'
+    description = 'Builds both supported nodes and collects their production jars.'
+    dependsOn ':1.20.1-forge:build', ':1.21.1-neoforge:build'
+    dependsOn ':1.20.1-forge:reobfJar'
+    from(layout.projectDirectory.dir('versions/1.20.1-forge/build/libs')) {
+        include "${archives_base_name}-1.20.1-*-forge.jar"
+    }
+    from(layout.projectDirectory.dir('versions/1.21.1-neoforge/build/libs')) {
+        include "${archives_base_name}-1.21.1-*-neoforge.jar"
+    }
+    into layout.buildDirectory.dir('distributions')
+}

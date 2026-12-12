@@ -6,7 +6,14 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition
 import com.gregtechceu.gtceu.api.data.worldgen.generator.VeinGenerator
+//? if forge {
 import com.gregtechceu.gtceu.client.ClientProxy
+//?}
+//? if neoforge {
+/*
+import com.gregtechceu.gtceu.api.registry.GTRegistries
+*/
+//?}
 import com.gregtechceu.gtceu.common.data.GTMaterials.*
 import dev.arbor.gtnn.GTNN.getServerConfig
 import dev.arbor.gtnn.data.GTNNMaterials.*
@@ -14,9 +21,17 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 
+
+//? if neoforge {
+/*
+private val oreVeins get() = GTRegistries.builtinRegistry().registryOrThrow(GTRegistries.ORE_VEIN_REGISTRY).toList()
+*/
+//?}
+
 object OresHelper {
     @JvmField
     val ORE_REPLACEMENTS: MutableMap<Material, Material> = mutableMapOf(Neutronium to NeutroniumMixture)
+    //? if forge {
     val ORES_WEIGHTED get() = ClientProxy.CLIENT_ORE_VEINS.values.map {
         it.dimensionFilter().toSet() to (it.weight() to (getChance(it) to getContainedOresAndBlocks(it)))
     }.flatMap {
@@ -27,6 +42,21 @@ object OresHelper {
             Pair(dimensions, weight * chance to ore)
         }
     }
+    //?}
+    //? if neoforge {
+    /*
+    val ORES_WEIGHTED get() = oreVeins.map {
+        it.dimensionFilter().toSet() to (it.weight() to (getChance(it) to getContainedOresAndBlocks(it)))
+    }.flatMap {
+        val (dimensions, pair) = it
+        val (weight, pair2) = pair
+        val (chances, ores) = pair2
+        chances.zip(ores) { chance, ore ->
+            Pair(dimensions, weight * chance to ore)
+        }
+    }
+    */
+    //?}
     val ALLOW_ITEM get() = ORES_WEIGHTED.map { it.second.second.item }
 
     private val ORES_CLEAN get() = ORES_WEIGHTED.flatMap { weightedPair ->

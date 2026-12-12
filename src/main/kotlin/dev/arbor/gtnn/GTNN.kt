@@ -1,14 +1,24 @@
 package dev.arbor.gtnn
 
 import dev.arbor.gtnn.config.GTNNConfigHandler
+import dev.arbor.gtnn.extension.StringExtension.rl
+//? if forge {
 import dev.arbor.gtnn.init.ClientProxy
 import dev.arbor.gtnn.init.CommonProxy
-import net.minecraft.resources.ResourceLocation
 import net.minecraftforge.fml.DistExecutor
+//?}
+//? if neoforge {
+/*
+import com.lowdragmc.lowdraglib.Platform
+import dev.arbor.gtnn.init.ClientProxy
+import dev.arbor.gtnn.init.CommonProxy
+import net.neoforged.bus.api.IEventBus
+*/
+//?}
+import net.minecraft.resources.ResourceLocation
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import java.util.function.Supplier
-
 
 object GTNN {
     const val MOD_ID = "gtnn"
@@ -16,16 +26,22 @@ object GTNN {
     val LOGGER: Logger by lazy { LogManager.getLogger(MOD_ID) }
 
     @JvmStatic
-    fun init() {
+    @JvmOverloads
+    fun init(modBus: Any? = null) {
+        //? if forge {
         DistExecutor.unsafeRunForDist({
-            Supplier {
-                ClientProxy()
-            }
+            Supplier { ClientProxy() }
         }, {
-            Supplier {
-                CommonProxy()
-            }
+            Supplier { CommonProxy() }
         }).init()
+        //?}
+        //? if neoforge {
+        /*
+        val bus = modBus as? IEventBus ?: error("NeoForge mod event bus is required")
+        val proxy = if (Platform.isClient()) ClientProxy(bus) else CommonProxy(bus)
+        proxy.init()
+        */
+        //?}
     }
 
     @JvmStatic
@@ -39,7 +55,6 @@ object GTNN {
     }
 
     fun id(path: String): ResourceLocation {
-        return ResourceLocation(MOD_ID, path.lowercase())
+        return path.lowercase().rl(MOD_ID)
     }
 }
-

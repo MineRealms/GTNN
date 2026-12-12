@@ -1,0 +1,37 @@
+// NeoForge reads mixin configs from [[mixins]] in the node-specific neoforge.mods.toml.
+neoForge {
+    version = neo_version
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    addModdingDependenciesTo(sourceSets.test)
+    addModdingDependenciesTo(sourceSets.extra)
+
+    runs {
+        configureEach {
+            gameDirectory = rootProject.file("run-1.21.1")
+        }
+        client {
+            client()
+            sourceSet = sourceSets.main
+            ideName = "Client 1.21.1"
+        }
+        server {
+            server()
+            sourceSet = sourceSets.main
+            ideName = "Server 1.21.1"
+            programArgument '--nogui'
+        }
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

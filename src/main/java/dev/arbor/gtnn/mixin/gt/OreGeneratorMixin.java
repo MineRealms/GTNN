@@ -15,6 +15,12 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
+//? if neoforge {
+/*
+import net.minecraft.core.Holder;
+import com.gregtechceu.gtceu.api.data.worldgen.ores.OreVeinUtil;
+*/
+//?}
 
 import dev.arbor.gtnn.GTNN;
 import dev.arbor.gtnn.api.vein.VeinConfiguration;
@@ -32,6 +38,7 @@ import java.util.stream.Stream;
 @Mixin(value = OreGenerator.class, remap = false)
 public abstract class OreGeneratorMixin {
 
+    //? if forge {
     @Unique
     @NotNull
     private static Optional<BlockPos> gtnn$computeVeinOrigin(WorldGenLevel level, ChunkGenerator generator,
@@ -44,11 +51,37 @@ public abstract class OreGeneratorMixin {
                 .getPositions(new PlacementContext(level, generator, Optional.empty()), layeredRandom, veinCenter)
                 .findFirst();
     }
+    //?} else {
+    /*
+    @Unique
+    @NotNull
+    private static Optional<BlockPos> gtnn$computeVeinOrigin(WorldGenLevel level, ChunkGenerator generator,
+                                                             ChunkPos pos, RandomSource random, BlockPos veinCenter,
+                                                             Holder<GTOreDefinition> holder) {
+        GTOreDefinition entry = holder.value();
+        int layerSeed = WorldGeneratorUtils.getWorldGenLayerKey(entry.layer()).map(String::hashCode).orElse(0);
+        var layeredRandom = new XoroshiroRandomSource(random.nextLong() ^ ((long) layerSeed));
+
+        veinCenter = OreVeinUtil.getVeinCenter(pos, layeredRandom).orElse(veinCenter);
+        return entry.heightRange()
+                .getPositions(new PlacementContext(level, generator, Optional.empty()), layeredRandom, veinCenter)
+                .findFirst();
+    }
+    */
+    //?}
 
     @Unique
     private static VeinConfiguration gtnn$logVeinGeneration(VeinConfiguration config) {
         if (ConfigHolder.INSTANCE.dev.debugWorldgen) {
+            //? if forge {
             GTCEu.LOGGER.debug("Generating vein {} at {}", config.data().id(), config.data().center());
+            //?} else {
+            /*
+            GTCEu.LOGGER.debug("Generating vein {} at {}",
+                    config.data().definition().getKey() == null ? "unknown" : config.data().definition().getKey().location(),
+                    config.data().center());
+            */
+            //?}
         }
 
         return config;
@@ -74,15 +107,29 @@ public abstract class OreGeneratorMixin {
         }
     }
 
+    //? if forge {
     @Shadow
     protected abstract Stream<GTOreDefinition> getEntries(WorldGenLevel level, BlockPos veinCenter,
                                                           XoroshiroRandomSource random);
+    //?} else {
+    /*
+    @Shadow
+    protected abstract Stream<Holder<GTOreDefinition>> getEntries(WorldGenLevel level, BlockPos veinCenter,
+                                                                 XoroshiroRandomSource random);
+    */
+    //?}
 
     @Unique
     private List<VeinConfiguration> gtnn$createConfigs(WorldGenLevel level, ChunkGenerator generator,
                                                        ChunkPos chunkPos) {
         List<VeinConfiguration> list = new ArrayList<>();
+        //? if forge {
         Set<GTOreDefinition> oreVeins = new HashSet<>();
+        //?} else {
+        /*
+        Set<Holder<GTOreDefinition>> oreVeins = new HashSet<>();
+        */
+        //?}
         for (int i = 0; i < GTNN.getServerConfig().timesOreVeins; i++) {
             var random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong() + i);
 
@@ -93,12 +140,22 @@ public abstract class OreGeneratorMixin {
                 }
                 oreVeins.addAll(oreVeinList);
                 return oreVeinList.stream().map(entry -> {
+                    //? if forge {
                     var id = GTRegistries.ORE_VEINS.getKey(entry);
                     if (entry == null) return null;
                     BlockPos origin = gtnn$computeVeinOrigin(level, generator, random, veinCenter, entry)
                             .orElseThrow(() -> new IllegalStateException(
                                     "Cannot determine y coordinate for the vein at " + veinCenter));
                     return new VeinConfiguration(new GeneratedVeinMetadata(id, chunkPos, origin, entry), random);
+                    //?} else {
+                    /*
+                    if (entry == null) return null;
+                    BlockPos origin = gtnn$computeVeinOrigin(level, generator, chunkPos, random, veinCenter, entry)
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "Cannot determine y coordinate for the vein at " + veinCenter));
+                    return new VeinConfiguration(new GeneratedVeinMetadata(chunkPos, origin, entry), random);
+                    */
+                    //?}
                 });
             }).toList());
         }

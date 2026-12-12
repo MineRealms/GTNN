@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.data.recipes
 
 import com.gregtechceu.gtceu.api.GTValues
@@ -287,3 +288,4 @@ object AdAstraRecipes {
         consumer.accept(ResourceLocation("ad_astra:oxygen_loader"))
     }
 }
+//?}

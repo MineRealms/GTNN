@@ -1,3 +1,5 @@
+> **MineRealms Edition** — this is the MineRealms maintenance/porting branch of GT--, supporting Minecraft 1.20.1-Forge (canonical) and 1.21.1-NeoForge via Stonecutter. Original author: Arborsm. Upstream: https://github.com/Arborsm/GT--
+
 # GT-- by Arborsm
 
 [中文介绍](https://github.com/Arborsm/GT--/blob/master/README_CN.md) [Modrinth](https://modrinth.com/mod/gtnn) [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gt)

@@ -1,6 +1,8 @@
 repositories {
     flatDir {
-        dir 'libs'
+        // Under Stonecutter each node evaluates this script from versions/<node>/, so point
+        // explicitly at the repository-root libs directory that ships Kotlin for Forge.
+        dirs rootProject.file('libs')
     }
     mavenLocal()
     mavenCentral()
@@ -25,6 +27,18 @@ repositories {
     maven { url = "https://maven.parchmentmc.org" } // Parchment mappings
     maven { url = "https://maven.quiltmc.org/repository/release" } // Quilt Mappings
     maven { url = "https://maven.gtceu.com/" }
+    // Registrate MC1.21 builds are published here (maven.tterrag.com only has MC1.20).
+    maven {
+        name = "Devos Snapshots"
+        url = "https://mvn.devos.one/snapshots"
+        content { includeGroup("com.tterrag.registrate") }
+    }
+    // Configuration dev.toma (repo.repsy.io; the api.repsy.io custom domain is dead).
+    maven {
+        name = "Configuration (repsy)"
+        url = "https://repo.repsy.io/mvn/toma/public/"
+        content { includeGroup("dev.toma.configuration") }
+    }
     maven { url = "https://maven.firstdarkdev.xyz/snapshots" } // LDLib
     maven { // Flywheel
         url = "https://maven.tterrag.com/"
@@ -73,8 +87,9 @@ repositories {
     }
     maven {
         name = "SquidDev"
-        url = "https://squiddev.cc/maven"
+        url = "https://maven.squiddev.cc"
         content {
+            includeGroup("cc.tweaked")
             includeGroup("cc.tweaked.cobalt")
         }
     }

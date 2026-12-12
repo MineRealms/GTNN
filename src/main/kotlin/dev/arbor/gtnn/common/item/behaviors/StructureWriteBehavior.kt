@@ -16,8 +16,15 @@ import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup
 import com.lowdragmc.lowdraglib.utils.LocalizationUtils
 import dev.arbor.gtnn.GTNN
 import dev.arbor.gtnn.api.pattern.DebugBlockPattern
+//? if neoforge {
+/*
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents
+import net.minecraft.world.item.component.CustomData
+*/
+//?}
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
@@ -28,6 +35,29 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
+
+
+//? if forge {
+private const val STRUCTURE_WRITER_KEY = "GTNN.StructureWriter"
+
+private fun ItemStack.structureWriterTag(): CompoundTag = getOrCreateTagElement(STRUCTURE_WRITER_KEY)
+
+private fun ItemStack.saveStructureWriterTag(tag: CompoundTag) {
+    addTagElement(STRUCTURE_WRITER_KEY, tag)
+}
+//?}
+
+//? if neoforge {
+/*
+private fun ItemStack.structureWriterTag(): CompoundTag {
+    return getOrDefault(GTDataComponents.DATA_COPY_TAG, CustomData.of(CompoundTag())).copyTag()
+}
+
+private fun ItemStack.saveStructureWriterTag(tag: CompoundTag) {
+    set(GTDataComponents.DATA_COPY_TAG, CustomData.of(tag))
+}
+*/
+//?}
 
 object StructureWriteBehavior : IItemUIFactory {
 
@@ -159,17 +189,18 @@ object StructureWriteBehavior : IItemUIFactory {
     }
 
     fun getDir(stack: ItemStack): Direction {
-        val tag = stack.getOrCreateTagElement("structure_writer")
+        val tag = stack.structureWriterTag()
         return if (!tag.contains("dir")) Direction.WEST else Direction.byName(tag.getString("dir"))!!
     }
 
     fun setDir(stack: ItemStack, dir: Direction) {
-        val tag = stack.getOrCreateTagElement("structure_writer")
+        val tag = stack.structureWriterTag()
         tag.putString("dir", dir.name)
+        stack.saveStructureWriterTag(tag)
     }
 
     fun getPos(stack: ItemStack): Array<BlockPos>? {
-        val tag = stack.getOrCreateTagElement("structure_writer")
+        val tag = stack.structureWriterTag()
         if (!tag.contains("minX")) return null
         return arrayOf(
             BlockPos(tag.getInt("minX"), tag.getInt("minY"), tag.getInt("minZ")),
@@ -178,23 +209,25 @@ object StructureWriteBehavior : IItemUIFactory {
     }
 
     fun addPos(stack: ItemStack, pos: BlockPos) {
-        val tag = stack.getOrCreateTagElement("structure_writer")
+        val tag = stack.structureWriterTag()
         if (!tag.contains("minX") || tag.getInt("minX") > pos.x) tag.putInt("minX", pos.x)
         if (!tag.contains("maxX") || tag.getInt("maxX") < pos.x) tag.putInt("maxX", pos.x)
         if (!tag.contains("minY") || tag.getInt("minY") > pos.y) tag.putInt("minY", pos.y)
         if (!tag.contains("maxY") || tag.getInt("maxY") < pos.y) tag.putInt("maxY", pos.y)
         if (!tag.contains("minZ") || tag.getInt("minZ") > pos.z) tag.putInt("minZ", pos.z)
         if (!tag.contains("maxZ") || tag.getInt("maxZ") < pos.z) tag.putInt("maxZ", pos.z)
+        stack.saveStructureWriterTag(tag)
     }
 
     fun removePos(stack: ItemStack) {
-        val tag = stack.getOrCreateTagElement("structure_writer")
+        val tag = stack.structureWriterTag()
         tag.remove("minX")
         tag.remove("maxX")
         tag.remove("minY")
         tag.remove("maxY")
         tag.remove("minZ")
         tag.remove("maxZ")
+        stack.saveStructureWriterTag(tag)
     }
 
     override fun onItemUseFirst(stack: ItemStack, context: UseOnContext): InteractionResult {
@@ -208,9 +241,17 @@ object StructureWriteBehavior : IItemUIFactory {
         return InteractionResult.SUCCESS
     }
 
+    //? if forge {
     override fun use(
         item: Item, level: Level, player: Player, usedHand: InteractionHand
     ): InteractionResultHolder<ItemStack> {
+    //?} else {
+    /*
+    override fun use(
+        item: ItemStack, level: Level, player: Player, usedHand: InteractionHand
+    ): InteractionResultHolder<ItemStack> {
+    */
+    //?}
         val stack = player.getItemInHand(usedHand)
         return if (player.isShiftKeyDown) {
             removePos(stack)

@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.mixin.client;
 
 import com.lowdragmc.shimmer.forge.platform.ForgePlatformHelper;
@@ -19,3 +20,4 @@ public class ShimmerMixin {
         cir.setReturnValue(false);
     }
 }
+//?}

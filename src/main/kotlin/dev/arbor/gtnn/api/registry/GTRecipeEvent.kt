@@ -8,6 +8,13 @@ import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder
 import net.minecraft.data.recipes.FinishedRecipe
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+//? if neoforge {
+/*
+import net.neoforged.neoforge.common.crafting.SizedIngredient
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient as NeoFluidIngredient
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient
+*/
+//?}
 import net.minecraftforge.eventbus.api.Event
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fml.event.IModBusEvent
@@ -107,12 +114,42 @@ abstract class GTRecipeEvent @ApiStatus.Internal protected constructor() : Event
             this.map.computeIfAbsent(type) { arrayListOf() }.add(Predicate { true })
         }
 
-        private fun checkItemsMatch(itemStacks: Array<out ItemStack>, list: MutableList<Ingredient>): Boolean {
-            return itemStacks.all { list.any { item -> item.test(it) } }
+        private fun checkItemsMatch(itemStacks: Array<out ItemStack>, list: List<*>): Boolean {
+            return itemStacks.all { stack ->
+                list.any { item ->
+                    //? if forge {
+                    if (item is Ingredient) item.test(stack) else false
+                    //?}
+                    //? if neoforge {
+                    /*
+                    when (item) {
+                        is Ingredient -> item.test(stack)
+                        is SizedIngredient -> item.test(stack)
+                        else -> false
+                    }
+                    */
+                    //?}
+                }
+            }
         }
 
-        private fun checkFluidsMatch(fluidStacks: Array<out FluidStack>, list: MutableList<FluidIngredient>): Boolean {
-            return fluidStacks.all { list.any { fluid -> fluid.test(it) } }
+        private fun checkFluidsMatch(fluidStacks: Array<out FluidStack>, list: List<*>): Boolean {
+            return fluidStacks.all { stack ->
+                list.any { fluid ->
+                    //? if forge {
+                    if (fluid is FluidIngredient) fluid.test(stack) else false
+                    //?}
+                    //? if neoforge {
+                    /*
+                    when (fluid) {
+                        is NeoFluidIngredient -> fluid.test(stack)
+                        is SizedFluidIngredient -> fluid.test(stack)
+                        else -> false
+                    }
+                    */
+                    //?}
+                }
+            }
         }
     }
 

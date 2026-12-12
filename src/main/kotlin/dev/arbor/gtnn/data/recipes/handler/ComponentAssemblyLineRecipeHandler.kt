@@ -35,6 +35,22 @@ import net.minecraft.world.level.material.Fluid
 import net.minecraftforge.fluids.FluidStack
 import java.util.function.Consumer
 
+
+//? if neoforge {
+/*
+private fun ItemStack.copyWithCount(count: Int): ItemStack = copy().apply { this.count = count }
+private fun scaleFluidIngredient(ingredient: net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient): net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient {
+    val stack = ingredient.ingredient().stacks.firstOrNull()
+        ?: return net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(
+            net.minecraft.world.level.material.Fluids.EMPTY, 0
+        )
+    return net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(
+        stack.fluid, stack.amount * 48
+    )
+}
+*/
+//?}
+
 object ComponentAssemblyLineRecipeHandler {
     // 需要制作的部件
     var craftComponents: Array<CraftingComponent>
@@ -137,11 +153,20 @@ object ComponentAssemblyLineRecipeHandler {
             }
         }
 
+        //? if forge {
         inputFluids.forEach(Consumer { fluidIngredient: FluidIngredient? ->
             val copy = fluidIngredient!!.copy()
             copy.setAmount(copy.amount * 48)
             newBuilder.inputFluids(copy)
         })
+        //?}
+        //? if neoforge {
+        /*
+        inputFluids.forEach { fluidIngredient ->
+            newBuilder.inputFluids(scaleFluidIngredient(fluidIngredient))
+        }
+        */
+        //?}
         inputFluidMap.forEach { (fluid: Fluid, amount: Int) ->
             newBuilder.inputFluids(FluidStack(fluid, amount))
         }

@@ -1,3 +1,5 @@
+> **MineRealms Edition** —— 本仓库是 GT-- 的 MineRealms 维护/移植分支，通过 Stonecutter 同时支持 Minecraft 1.20.1-Forge（主版本）与 1.21.1-NeoForge。原作者：Arborsm。上游：https://github.com/Arborsm/GT--
+
 # GT-- by Arborsm
 
 ## 本模组为 GTM 添加一些来自GoodGenerator、GT++的机器：

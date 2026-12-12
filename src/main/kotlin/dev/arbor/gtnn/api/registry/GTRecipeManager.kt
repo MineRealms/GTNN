@@ -6,7 +6,9 @@ import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder
 import dev.arbor.gtnn.mixin.gt.GTRecipeTypeAccessor
 import net.minecraft.data.recipes.FinishedRecipe
 import net.minecraftforge.common.MinecraftForge
+//? if forge {
 import net.minecraftforge.fml.ModLoader
+//?}
 import org.jetbrains.annotations.ApiStatus
 import java.util.function.BiConsumer
 import java.util.function.Consumer
@@ -40,7 +42,14 @@ object GTRecipeManager {
     @ApiStatus.Internal
     fun onGTPostInitialization() {
         val map: MutableMap<GTRecipeType, MutableList<BiConsumer<GTRecipeBuilder, Consumer<FinishedRecipe>>>> = hashMapOf()
+        //? if forge {
         ModLoader.get().postEvent(GTRecipeEvent.RegisterHandler(map))
+        //?}
+        //? if neoforge {
+        /*
+        NeoForge.EVENT_BUS.post(GTRecipeEvent.RegisterHandler(map))
+        */
+        //?}
         val handlerList = ImmutableMap.copyOf(map)
 
         handlerList.forEach { (type, list) ->
@@ -56,6 +65,13 @@ object GTRecipeManager {
 
     @ApiStatus.Internal
     fun onCommonSetup() {
+        //? if forge {
         ModLoader.get().postEvent(GTRecipeEvent.RemoveRecipe(filterMap))
+        //?}
+        //? if neoforge {
+        /*
+        NeoForge.EVENT_BUS.post(GTRecipeEvent.RemoveRecipe(filterMap))
+        */
+        //?}
     }
 }

@@ -21,6 +21,7 @@ import dev.arbor.gtnn.api.machine.feature.IGTPPRenderMachine
 import dev.arbor.gtnn.common.machine.multiblock.part.CatalystHatchPartMachine
 import dev.arbor.gtnn.data.block.NNBlockMaps
 import dev.arbor.gtnn.data.pattern.NNPredicates
+import dev.arbor.gtnn.extension.StringExtension.rl
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
@@ -153,7 +154,15 @@ class ChemicalPlantMachine(holder: IMachineBlockEntity) : WorkableElectricMultib
 
         for (content in itemInputs) {
             val ingredient = ItemRecipeCapability.CAP.of(content.content)
-            val catalystItems = getCatalystItems(ingredient)
+            val catalystItems = getCatalystItems(
+                //? if forge {
+                ingredient
+                //?} else {
+                /*
+                ingredient.ingredient()
+                */
+                //?}
+            )
             if (catalystItems.isEmpty()) {
                 nonCatalystInputs.add(content)
             } else {
@@ -225,12 +234,18 @@ class ChemicalPlantMachine(holder: IMachineBlockEntity) : WorkableElectricMultib
             .toSet()
     }
 
-    private fun getIngredientAmount(ingredient: Ingredient): Int {
-        return if (ingredient is SizedIngredient) {
+    private fun getIngredientAmount(ingredient: Any): Int {
+        //? if forge {
+        return (if (ingredient is SizedIngredient) {
             ingredient.amount
         } else {
-            ingredient.items.firstOrNull()?.count ?: 1
-        }.coerceAtLeast(1)
+            (ingredient as Ingredient).items.firstOrNull()?.count ?: 1
+        }).coerceAtLeast(1)
+        //?} else {
+        /*
+        return (ingredient as SizedIngredient).count().coerceAtLeast(1)
+        */
+        //?}
     }
 
     private fun writeCatalystRequirements(recipe: GTRecipe, catalystRequirements: List<CatalystRequirement>) {
@@ -259,7 +274,7 @@ class ChemicalPlantMachine(holder: IMachineBlockEntity) : WorkableElectricMultib
             val itemTags = tag.getList(CATALYST_ITEMS_KEY, Tag.TAG_STRING.toInt())
             val items = mutableSetOf<Item>()
             for (j in 0 until itemTags.size) {
-                items.add(BuiltInRegistries.ITEM.get(ResourceLocation(itemTags.getString(j))))
+                items.add(BuiltInRegistries.ITEM.get(itemTags.getString(j).rl()))
             }
             if (items.isNotEmpty()) {
                 requirements.add(CatalystRequirement(items, tag.getInt(CATALYST_COUNT_KEY).coerceAtLeast(1)))
@@ -285,6 +300,7 @@ class ChemicalPlantMachine(holder: IMachineBlockEntity) : WorkableElectricMultib
         return appearanceBlock ?: super<WorkableElectricMultiblockMachine>.getPartAppearance(part, side, sourceState, sourcePos)
     }
 
+    //? if forge {
     override fun getBlockAppearance(
         state: BlockState,
         level: BlockAndTintGetter,
@@ -296,6 +312,20 @@ class ChemicalPlantMachine(holder: IMachineBlockEntity) : WorkableElectricMultib
         val appearanceBlock: BlockState = getAppearance()
         return appearanceBlock
     }
+    //?} else {
+    /*
+    override fun getBlockAppearance(
+        state: BlockState,
+        level: BlockAndTintGetter,
+        pos: BlockPos,
+        side: Direction,
+        sourceState: BlockState?,
+        sourcePos: BlockPos?
+    ): BlockState {
+        return getAppearance()
+    }
+    */
+    //?}
 
     override fun getAppearance(): BlockState {
         if (isFormed()) {
@@ -312,7 +342,7 @@ class ChemicalPlantMachine(holder: IMachineBlockEntity) : WorkableElectricMultib
         private val MANAGED_FIELD_HOLDER =
             ManagedFieldHolder(ChemicalPlantMachine::class.java, WorkableMultiblockMachine.MANAGED_FIELD_HOLDER)
 
-        private val CATALYST_TAG = TagKey.create(Registries.ITEM, ResourceLocation("forge", "catalyst"))
+        private val CATALYST_TAG = TagKey.create(Registries.ITEM, "catalyst".rl("forge"))
         private const val CATALYST_REQUIREMENTS_KEY = "GTNN.CatalystRequirements"
         private const val CATALYST_ITEMS_KEY = "Items"
         private const val CATALYST_COUNT_KEY = "Count"

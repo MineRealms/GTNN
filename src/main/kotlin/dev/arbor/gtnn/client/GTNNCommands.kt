@@ -9,6 +9,7 @@ import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.serialization.JsonOps
 import dev.arbor.gtnn.data.GTNNRecipeTypes
+import dev.arbor.gtnn.extension.StringExtension.rl
 import kotlinx.coroutines.*
 import net.minecraft.client.Minecraft
 import net.minecraft.commands.CommandSourceStack
@@ -16,6 +17,11 @@ import net.minecraft.commands.Commands.literal
 import net.minecraft.nbt.*
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
+//? if neoforge {
+/*
+import net.minecraft.world.item.crafting.RecipeHolder
+*/
+//?}
 import java.io.DataInputStream
 import java.io.File
 import kotlin.io.path.exists
@@ -84,11 +90,19 @@ object GTNNCommands {
         val source = context.source.level
         withContext(Dispatchers.IO) {
             source.recipeManager.recipes
+                .mapNotNull { holder ->
+                    //? if neoforge {
+                    /*
+                    (holder as? RecipeHolder<*>)?.value() as? GTRecipe
+                    */
+                    //?} else {
+                    holder as? GTRecipe
+                    //?}
+                }
                 .filter { it.type == GTNNRecipeTypes.COMPONENT_ASSEMBLY_LINE_RECIPES }
-                .forEach {
-                    it as GTRecipe
+                .forEach { recipe ->
                     context.source.sendSystemMessage(
-                        Component.literal("Recipe: ${it.id}\nCondition: ${it.conditions}")
+                        Component.literal("Recipe: ${recipe.id}\nCondition: ${recipe.conditions}")
                     )
                 }
         }
@@ -100,7 +114,13 @@ object GTNNCommands {
             val tierToPath: Map<Int, String> = GTValues.ALL_TIERS.associateWith { tier -> getPath(GTValues.VN[tier]) }
             source.recipeManager.recipes.forEach { recipe ->
                 if (recipe is GTRecipe) {
+                    //? if forge {
                     GTRecipeSerializer.CODEC.encodeStart(JsonOps.INSTANCE, recipe).resultOrPartial { s ->
+                    //?} else {
+                    /*
+                    GTRecipeSerializer.CODEC.codec().encodeStart(JsonOps.INSTANCE, recipe).resultOrPartial { s ->
+                    */
+                    //?}
                         throw RuntimeException(s)
                     }.ifPresent { json ->
                         val tier = RecipeHelper.getRecipeEUtTier(recipe)
@@ -142,12 +162,18 @@ object GTNNCommands {
             for (file in fileList) {
                 try {
                     val resource = resourceManager.getResourceOrThrow(
-                        ResourceLocation("gtceu", "ui/recipe_type/%s.rtui".format(file))
+                        "ui/recipe_type/%s.rtui".format(file).rl("gtceu")
                     )
 
                     resource.open().use { inputStream ->
                         DataInputStream(inputStream).use { dataInputStream ->
+                            //? if forge {
                             nbtList += NbtIo.read(dataInputStream, NbtAccounter.UNLIMITED)
+                            //?} else {
+                            /*
+                            nbtList += NbtIo.read(dataInputStream, NbtAccounter.unlimitedHeap())
+                            */
+                            //?}
                         }
                     }
                 } catch (e: Exception) {
@@ -160,7 +186,13 @@ object GTNNCommands {
                 val mcDir = Platform.getGamePath().resolve("gtnn")
                 val file = File(mcDir.pathString + "/" + fileList[i] + ".rtui")
                 if (!file.parentFile.exists()) file.parentFile.mkdirs()
+                //? if forge {
                 NbtIo.write(nbt, file)
+                //?} else {
+                /*
+                NbtIo.write(nbt, file.toPath())
+                */
+                //?}
             }
         }
 

@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.client.renderer
 
 import com.mojang.blaze3d.systems.RenderSystem
@@ -36,16 +37,7 @@ class ExtraHeartRenderHandler {
 
     private var regen = 0
 
-    /**
-     * Draws a texture to the screen
-     * @param guiGraphics  gui graphics instance
-     * @param texture      The texture to draw
-     * @param y            Y position
-     * @param textureX     Texture X
-     * @param textureY     Texture Y
-     * @param width        Width to draw
-     * @param height       Height to draw
-     */
+    
     @Suppress("SameParameterValue")
     private fun blit(
         guiGraphics: GuiGraphics,
@@ -60,11 +52,8 @@ class ExtraHeartRenderHandler {
         guiGraphics.blit(texture, x, y, textureX, textureY, width, height)
     }
 
-    /* HUD */
-    /**
-     * Event listener
-     * @param event  Event instance
-     */
+    
+    
     @SubscribeEvent(priority = EventPriority.LOW, receiveCanceled = true)
     fun renderHealthbar(event: RenderGuiOverlayEvent.Pre) {
         val guiGraphics = event.guiGraphics
@@ -197,11 +186,7 @@ class ExtraHeartRenderHandler {
         )
     }
 
-    /**
-     * Gets the texture from potion effects
-     * @param player  Player instance
-     * @return  Texture offset for potion effects
-     */
+    
     private fun getPotionOffset(player: Player): Int {
         var potionOffset = 0
         var potion = player.getEffect(MobEffects.WITHER)
@@ -219,13 +204,7 @@ class ExtraHeartRenderHandler {
         return potionOffset
     }
 
-    /**
-     * Renders the health above 10 hearts
-     * @param guiGraphics  Gui graphics instance
-     * @param xBasePos     Health bar top corner
-     * @param yBasePos     Health bar top corner
-     * @param player       Player instance
-     */
+    
     private fun renderExtraHearts(guiGraphics: GuiGraphics, xBasePos: Int, yBasePos: Int, player: Player) {
         val potionOffset = this.getPotionOffset(player)
 
@@ -235,13 +214,7 @@ class ExtraHeartRenderHandler {
         this.renderCustomHearts(guiGraphics, ICON_HEARTS, xBasePos, yBasePos, potionOffset, hp, false)
     }
 
-    /**
-     * Renders the absorption health above 10 hearts
-     * @param guiGraphics  Matrix stack instance
-     * @param xBasePos     Health bar top corner
-     * @param yBasePos     Health bar top corner
-     * @param player       Player instance
-     */
+    
     private fun renderExtraAbsorption(guiGraphics: GuiGraphics, xBasePos: Int, yBasePos: Int, player: Player) {
         val potionOffset = this.getPotionOffset(player)
 
@@ -251,25 +224,12 @@ class ExtraHeartRenderHandler {
         this.renderCustomHearts(guiGraphics, ICON_ABSORB, xBasePos, yBasePos, potionOffset, absorb, true)
     }
 
-    /**
-     * Gets the texture offset from the regen effect
-     * @param i       Heart index
-     * @param offset  Current offset
-     */
+    
     private fun getYRegenOffset(i: Int, offset: Int): Int {
         return if (i + offset == this.regen) -2 else 0
     }
 
-    /**
-     * Shared logic to render custom hearts
-     * @param guiGraphics  Gui graphics instance
-     * @param texture      Texture to draw
-     * @param xBasePos     Health bar top corner
-     * @param yBasePos     Health bar top corner
-     * @param potionOffset Offset from the potion effect
-     * @param count        Number to render
-     * @param absorb       If true, render absorption hearts
-     */
+    
     private fun renderCustomHearts(
         guiGraphics: GuiGraphics,
         texture: ResourceLocation,
@@ -318,3 +278,4 @@ class ExtraHeartRenderHandler {
         private val ICON_VANILLA = ResourceLocation("textures/gui/icons.png")
     }
 }
+//?}

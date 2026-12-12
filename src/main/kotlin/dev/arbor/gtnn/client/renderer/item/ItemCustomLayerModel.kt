@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.client.renderer.item
 
 import com.google.common.collect.ImmutableList
@@ -294,3 +295,4 @@ class ItemCustomLayerModel private constructor(
         val INSTANCE = Loader()
     }
 }
+//?}

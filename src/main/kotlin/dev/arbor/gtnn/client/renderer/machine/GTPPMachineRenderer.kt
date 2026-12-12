@@ -123,7 +123,7 @@ class GTPPMachineRender(
     }
 
     companion object {
-        val CODEC: Codec<GTPPMachineRender> = RecordCodecBuilder.create { instance ->
+        val CODEC: Codec<GTPPMachineRender> = RecordCodecBuilder.create { instance: RecordCodecBuilder.Instance<GTPPMachineRender> ->
             instance
                 .group(BlockState.CODEC.fieldOf("base_casing").forGetter { it.baseCasing },
                     Codec.STRING.fieldOf("model_type").forGetter { it.type.name })

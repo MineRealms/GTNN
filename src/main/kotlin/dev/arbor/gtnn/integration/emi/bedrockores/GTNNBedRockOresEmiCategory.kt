@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.integration.emi.bedrockores
 
 import com.gregtechceu.gtceu.api.GTValues.*
@@ -33,3 +34,4 @@ class GTNNBedRockOresEmiCategory :
         return Component.translatable("gtnn.jei.bedrock_ores")
     }
 }
+//?}

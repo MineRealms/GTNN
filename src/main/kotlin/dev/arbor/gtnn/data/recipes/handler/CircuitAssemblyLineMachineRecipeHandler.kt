@@ -32,6 +32,13 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
 import java.util.function.Consumer
 
+
+//? if neoforge {
+/*
+private fun ItemStack.copyWithCount(count: Int): ItemStack = copy().apply { this.count = count }
+*/
+//?}
+
 object CircuitAssemblyLineMachineRecipeHandler {
     private val recipeBuilders = mutableListOf<GTRecipeBuilder>()
 
@@ -189,7 +196,13 @@ object CircuitAssemblyLineMachineRecipeHandler {
             when (input) {
                 is IntCircuitIngredient -> {} // 忽略电路
                 is SizedIngredient -> {
+                    //? if forge {
                     val count = input.amount
+                    //?} else {
+                    /*
+                    val count = input.count()
+                    */
+                    //?}
                     (input.inner as IngredientAccessor).values.forEach { value ->
                         when (value) {
                             is Ingredient.ItemValue -> {

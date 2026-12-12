@@ -38,7 +38,13 @@ object OreReplace {
                 INSTANCE.setGTRecipeOutputs(
                     recipe.outputs,
                     dust(material),
+                    //? if forge {
                     SizedIngredient.create(dust(replacedMaterial))
+                    //?} else {
+                    /*
+                    SizedIngredient.of(dust(replacedMaterial).item, 1)
+                    */
+                    //?}
                 )
             }
         }

@@ -39,6 +39,7 @@ object GTNNChemicalItems {
 
     private fun generateCatalystItems() {
         val builder = ImmutableTable.builder<TagPrefix, Material, ItemEntry<ComponentItem>>()
+        //? if forge {
         for (registry in GTCEuAPI.materialManager.registries) {
             for (material in registry.allMaterials) {
                 if (material.hasProperty(GTNNPropertyKeys.CATALYST)) {
@@ -64,6 +65,34 @@ object GTNNChemicalItems {
                 }
             }
         }
+        //?}
+        //? if neoforge {
+        /*
+        for (material in GTCEuAPI.materialManager) {
+            if (material.hasProperty(GTNNPropertyKeys.CATALYST)) {
+                builder.put(
+                    catalyst,
+                    material,
+                    REGISTRATE
+                        .item(catalyst.idPattern().format(material.name), ComponentItem::create)
+                        .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+                        .transform(GTItems.unificationItem(catalyst, material))
+                        .properties { p: Item.Properties -> p.stacksTo(catalyst.maxStackSize()) }
+                        .model(NonNullBiConsumer.noop())
+                        .color { Supplier { TagPrefixBehavior.tintColor() } }
+                        .onRegister(
+                            GTItems.attach(
+                                CatalystBehavior(
+                                    material.getProperty(GTNNPropertyKeys.CATALYST).maxDurability
+                                )
+                            )
+                        )
+                        .onRegister(attach(TagPrefixBehavior(catalyst, material)))
+                        .register())
+            }
+        }
+        */
+        //?}
         CATALYST_ITEMS = builder.build()
     }
 

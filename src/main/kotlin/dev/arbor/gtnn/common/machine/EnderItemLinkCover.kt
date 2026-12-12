@@ -21,6 +21,11 @@ import dev.arbor.gtnn.GTNN.getServerConfig
 import dev.arbor.gtnn.extension.StringExtension.nn
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+//? if neoforge {
+/*
+import net.minecraft.core.HolderLookup
+*/
+//?}
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.items.IItemHandlerModifiable
 
@@ -140,6 +145,7 @@ class EnderItemLinkCover(definition: CoverDefinition, coverHolder: ICoverable, a
             return this.itemHandler === o.itemHandler
         }
 
+        //? if forge {
         override fun serializeNBT(): CompoundTag? {
             val tag = super.serializeNBT()
 
@@ -154,6 +160,25 @@ class EnderItemLinkCover(definition: CoverDefinition, coverHolder: ICoverable, a
             super.deserializeNBT(nbt)
             if (nbt.contains(ITEM_KEY)) setStack(ItemStack.of(nbt.getCompound(ITEM_KEY)))
         }
+        //?} else {
+        /*
+        override fun serializeNBT(registries: HolderLookup.Provider): CompoundTag {
+            val tag = super.serializeNBT(registries)
+            val stack = itemHandler.getStackInSlot(0)
+            if (!stack.isEmpty) {
+                tag.put(ITEM_KEY, stack.save(registries))
+            }
+            return tag
+        }
+
+        override fun deserializeNBT(registries: HolderLookup.Provider, nbt: CompoundTag) {
+            super.deserializeNBT(registries, nbt)
+            if (nbt.contains(ITEM_KEY)) {
+                setStack(ItemStack.parse(registries, nbt.getCompound(ITEM_KEY)).orElse(ItemStack.EMPTY))
+            }
+        }
+        */
+        //?}
 
         override fun canRemove(): Boolean {
             return super.canRemove() && itemHandler.getStackInSlot(0).isEmpty

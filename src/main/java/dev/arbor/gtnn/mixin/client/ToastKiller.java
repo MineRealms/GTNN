@@ -18,14 +18,28 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ToastComponent.class)
 public class ToastKiller {
 
+    //? if forge {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     public void killToasts(GuiGraphics p_283249_, CallbackInfo ci) {
+    //?} else {
+    /*
+    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At("HEAD"), cancellable = true, remap = false)
+    public void killToasts(GuiGraphics p_283249_, CallbackInfo ci) {
+    */
+    //?}
         // Debug.Log("Killed a toast that tried to draw");
         if (GTNN.getClientConfig().killToast) ci.cancel();
     }
 
+    //? if forge {
     @Inject(method = "addToast", at = @At("HEAD"), cancellable = true)
     public void addToast(Toast pToast, CallbackInfo ci) {
+    //?} else {
+    /*
+    @Inject(method = "addToast(Lnet/minecraft/client/gui/components/toasts/Toast;)V", at = @At("HEAD"), cancellable = true, remap = false)
+    public void addToast(Toast pToast, CallbackInfo ci) {
+    */
+    //?}
         if (GTNN.getClientConfig().killToast) ci.cancel();
     }
 
@@ -33,10 +47,14 @@ public class ToastKiller {
     @Mixin(targets = "net.minecraft.client.gui.components.toasts.ToastComponent$ToastInstance")
     static class ToastInstance<T extends Toast> { // inner class of ToastManager
 
+        //? if forge {
         @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-        public void render(int pScreenWidth, GuiGraphics pGuiGraphics, CallbackInfoReturnable<Boolean> cir) { // lie
-                                                                                                              // about
-                                                                                                              // drawing
+        //?} else {
+        /*
+        @Inject(method = "render(ILnet/minecraft/client/gui/GuiGraphics;)Z", at = @At("HEAD"), cancellable = true, remap = false)
+        */
+        //?}
+        public void render(int pScreenWidth, GuiGraphics pGuiGraphics, CallbackInfoReturnable<Boolean> cir) {
             if (GTNN.getClientConfig().killToast) cir.setReturnValue(true);
         }
     }

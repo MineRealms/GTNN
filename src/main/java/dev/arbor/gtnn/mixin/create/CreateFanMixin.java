@@ -16,11 +16,23 @@ import java.util.List;
 @Mixin(AllFanProcessingTypes.BlastingType.class)
 public class CreateFanMixin {
 
+    //? if forge {
     @Inject(method = "process(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;)Ljava/util/List;",
             at = @At(value = "INVOKE",
                      target = "Lnet/minecraft/world/item/crafting/RecipeManager;getRecipeFor(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;",
                      ordinal = 1),
             cancellable = true)
+    //?} else {
+    /*
+    @Inject(method = "process(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;)Ljava/util/List;",
+            at = @At(value = "INVOKE",
+                     target = "Lnet/minecraft/world/item/crafting/RecipeManager;getRecipeFor(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;",
+                     ordinal = 1,
+                     remap = false),
+            cancellable = true,
+            remap = false)
+    */
+    //?}
     public void cancelBlastingRecipe(ItemStack stack, Level level, CallbackInfoReturnable<List<ItemStack>> cir) {
         if (GTNN.getServerConfig().banCreateFanBlasting)
             cir.setReturnValue(Collections.emptyList()); // cancel recipe

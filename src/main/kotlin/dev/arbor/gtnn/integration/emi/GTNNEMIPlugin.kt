@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.integration.emi
 
 import dev.arbor.gtnn.GTNN
@@ -16,3 +17,4 @@ class GTNNEMIPlugin : EmiPlugin {
         }
     }
 }
+//?}

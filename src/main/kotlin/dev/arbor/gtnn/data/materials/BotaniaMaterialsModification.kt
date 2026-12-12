@@ -1,3 +1,4 @@
+//? if forge {
 package dev.arbor.gtnn.data.materials
 
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix
@@ -24,3 +25,4 @@ object BotaniaMaterialsModification {
         TagPrefix.nugget.setIgnored(GTNNMaterials.Elementium, Supplier<ItemLike> { BotaniaItems.elementiumNugget })
     }
 }
+//?}
